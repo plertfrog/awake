@@ -11,9 +11,9 @@ One 1 MB program with no runtime to install. It needs no administrator rights, s
 
 ## Install
 
-There is no published release yet. Build it (below), then either:
+Download from [Releases](https://github.com/plertfrog/awake/releases/latest) (`x64` for most PCs, `arm64` for Windows on ARM), then either:
 
-- run `Awake-<version>-x64-setup.exe`, which installs for your user only, or
+- run the `setup.exe` file, which installs for your user only, or
 - unzip the portable version anywhere and start `awake.exe`. It keeps its settings in `awake-data` beside the program.
 
 The files are not code-signed, so Windows SmartScreen may warn about them. Compare the SHA-256 value with `SHA256SUMS.txt`.
