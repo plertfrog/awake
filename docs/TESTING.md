@@ -45,7 +45,7 @@ Claude Code was the real program, with a throwaway configuration folder and a lo
 - That the PC really stays awake past its sleep timeout, and sleeps afterwards. Only the state Windows reports was checked.
 - Real battery operation, a real lock and unlock, sleep and resume, and Modern Standby. The rules are unit-tested; the Windows notifications were not triggered.
 - Hooks fired by a session inside the real Desktop app. The tests set the variable that marks a Desktop session. The state query was checked against a real Desktop session.
-- ARM64. The code passes a type check for it, but was not linked or run.
-- The interactive uninstall questions, the update check against a real release, and the workflows on GitHub.
+- The app and setup program on an ARM64 PC. GitHub's ARM64 runner passes all automated tests and CI builds the packages, but nobody has used them there.
+- The interactive uninstall questions, the update check against a real release, and the release workflow.
 - High contrast, screen readers, other scaling factors, several monitors, and an Explorer restart.
 - A real autostart after signing in, and running for days.
