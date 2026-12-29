@@ -1,6 +1,6 @@
 # What was tested
 
-State of 0.1.0 and the changes since, December 2026. One PC: Windows 11 Pro build 26300, x64, S3 sleep, 125 % scaling. Claude Code 2.1.358.
+State of 0.1.1, December 2026. One PC: Windows 11 Pro build 26300, x64, S3 sleep, 125 % scaling. Claude Code 2.1.358.
 
 ## Automated
 
