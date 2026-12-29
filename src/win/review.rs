@@ -3,8 +3,8 @@
 
 use super::app;
 use super::claude::{self, Pending};
-use super::{config_dirs_from_disk, theme, wide};
-use crate::hooks;
+use super::{config_dirs_from_disk, data_dir, theme, wide};
+use crate::{config, hooks};
 use std::cell::Cell;
 use std::path::Path;
 use std::ptr::{null, null_mut};
@@ -12,7 +12,7 @@ use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::Controls::{EM_SETSEL, SetWindowTheme};
-use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
+use windows_sys::Win32::UI::HiDpi::{GetDpiForSystem, GetDpiForWindow};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
@@ -49,25 +49,33 @@ fn describe(p: &Pending, install: bool) -> String {
     t
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub enum Outcome {
+    Done,
+    Cancelled,
+    Failed,
+}
+
 /// Shows the change for one directory. Returns a message for the user.
-pub fn run(owner: HWND, dir: &Path, install: bool) -> String {
+/// `owner` is null when the setup program asks, without the running app.
+pub fn run(owner: HWND, dir: &Path, install: bool) -> (Outcome, String) {
     let pending = match claude::prepare(dir, install) {
         Ok(p) => p,
-        Err(e) => return e,
+        Err(e) => return (Outcome::Failed, e),
     };
     if pending.plan.changes.is_empty() {
         app::with(|a| set_expected(a, install));
         let what = if install { "Already set up." } else { "There is nothing to remove." };
-        return format!("{what} No change was needed.");
+        return (Outcome::Done, format!("{what} No change was needed."));
     }
     let title = if install { "Set up Claude Code integration" } else { "Remove Claude Code integration" };
     if !ask(owner, title, &describe(&pending, install)) {
-        return "Cancelled. Nothing was changed.".into();
+        return (Outcome::Cancelled, "Cancelled. Nothing was changed.".into());
     }
     match claude::commit(&pending) {
         Err(e) => {
             app::with(|a| a.note("Claude settings change failed"));
-            e
+            (Outcome::Failed, e)
         }
         Ok(backup) => {
             app::with(|a| {
@@ -80,7 +88,7 @@ pub fn run(owner: HWND, dir: &Path, install: bool) -> String {
                 format!(" Backup: {}", b.file_name().unwrap_or_default().to_string_lossy())
             });
             let done = if install { "Integration is set up." } else { "Integration was removed." };
-            format!("{done}{b}")
+            (Outcome::Done, format!("{done}{b}"))
         }
     }
 }
@@ -90,6 +98,35 @@ fn set_expected(a: &mut app::App, on: bool) {
     a.config_changed();
     a.check_health();
     a.refresh();
+}
+
+/// For the setup program, after the user chose the option there. Every file
+/// still gets its own approval window, and only failures are reported.
+pub fn setup_hooks() {
+    let path = data_dir().join("config.json");
+    let mut cfg = match config::load(&path) {
+        config::Loaded::Ok(c) => c,
+        _ => config::Config::default(),
+    };
+    let (mut done, mut failed) = (false, false);
+    for dir in claude::all_dirs(&cfg.claude.config_dirs) {
+        let (outcome, text) = run(null_mut(), &dir, true);
+        done |= outcome == Outcome::Done;
+        if outcome == Outcome::Failed {
+            failed = true;
+            let text = wide(&format!(
+                "{text}\n\nYou can try again in Awake under Settings > Claude Code > Set up or repair."
+            ));
+            let title = wide("Set up Claude Code integration");
+            let style = MB_ICONWARNING | MB_SETFOREGROUND;
+            unsafe { MessageBoxW(null_mut(), text.as_ptr(), title.as_ptr(), style) };
+        }
+    }
+    if done && !cfg.claude.hooks_expected {
+        cfg.claude.hooks_expected = true;
+        failed |= config::save(&path, &cfg).is_err();
+    }
+    std::process::exit(failed as i32);
 }
 
 /// Whether any known settings file holds Awake entries. An unreadable file
@@ -127,13 +164,17 @@ fn ask(owner: HWND, title: &str, text: &str) -> bool {
         RegisterClassW(&wc); // Fails harmlessly the second time.
 
         let pal = theme::palette();
-        let dpi = GetDpiForWindow(owner).max(96);
+        let dpi = if owner.is_null() { GetDpiForSystem() } else { GetDpiForWindow(owner) }.max(96);
         let px = |v: i32| v * dpi as i32 / 96;
         BRUSH.set(CreateSolidBrush(pal.bg));
         ANSWER.set(None);
 
         let mut o: RECT = std::mem::zeroed();
-        GetWindowRect(owner, &mut o);
+        if owner.is_null() {
+            SystemParametersInfoW(SPI_GETWORKAREA, 0, (&raw mut o).cast(), 0);
+        } else {
+            GetWindowRect(owner, &mut o);
+        }
         let (w, h) = (px(680), px(560));
         let title = wide(title);
         let hwnd = CreateWindowExW(
@@ -213,6 +254,7 @@ fn ask(owner: HWND, title: &str, text: &str) -> bool {
 
         EnableWindow(owner, 0);
         ShowWindow(hwnd, SW_SHOW);
+        SetForegroundWindow(hwnd);
         SetFocus(no);
         let mut msg: MSG = std::mem::zeroed();
         while ANSWER.get().is_none() {

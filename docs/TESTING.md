@@ -1,6 +1,6 @@
 # What was tested
 
-State of 0.1.0, December 2026. One PC: Windows 11 Pro build 26300, x64, S3 sleep, 125 % scaling. Claude Code 2.1.358.
+State of 0.1.0 and the changes since, December 2026. One PC: Windows 11 Pro build 26300, x64, S3 sleep, 125 % scaling. Claude Code 2.1.358.
 
 ## Automated
 
@@ -29,6 +29,8 @@ Claude Code was the real program, with a throwaway configuration folder and a lo
 | Shortcut already taken by another program | Reported in Settings |
 | Approval window into a throwaway settings file | Backup made, hooks delivered events |
 | Setup: install, upgrade while running, silent uninstall while running | Files, Start menu entry, startup entry and hooks removed; settings kept |
+| Connect Claude Code in the setup program, with a throwaway settings folder | Approve: backup made, existing hook kept, 12 hooks added. Cancel, silent install and a broken settings file: file unchanged. Upgrade: not asked again. No settings folder: not offered |
+| Release 0.1.0: workflow, checksums, attestations, update check | Checksums and attestations valid; the x64 program found the release |
 | Settings pages in dark and light mode, tray menu | Looked right at 125 % |
 
 ## Measured
@@ -46,6 +48,6 @@ Claude Code was the real program, with a throwaway configuration folder and a lo
 - Real battery operation, a real lock and unlock, sleep and resume, and Modern Standby. The rules are unit-tested; the Windows notifications were not triggered.
 - Hooks fired by a session inside the real Desktop app. The tests set the variable that marks a Desktop session. The state query was checked against a real Desktop session.
 - The app and setup program on an ARM64 PC. GitHub's ARM64 runner passes all automated tests and CI builds the packages, but nobody has used them there.
-- The interactive uninstall questions, the update check against a real release, and the release workflow.
+- The interactive uninstall questions.
 - High contrast, screen readers, other scaling factors, several monitors, and an Explorer restart.
 - A real autostart after signing in, and running for days.

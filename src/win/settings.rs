@@ -978,7 +978,7 @@ fn clicked(id: Id, control: HWND) {
             let extra = app::with(|a| a.engine.config.claude.config_dirs.clone()).unwrap_or_default();
             let mut last = String::new();
             for dir in claude::all_dirs(&extra) {
-                last = review::run(owner, &dir, id == Id::Setup);
+                last = review::run(owner, &dir, id == Id::Setup).1;
             }
             ui(|u| u.messages.setup = last);
             update_live();

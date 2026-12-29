@@ -54,6 +54,7 @@ SignedUninstaller=yes
 
 [Tasks]
 Name: autostart; Description: "Start Awake with Windows"
+Name: claudehooks; Description: "Connect Claude Code (adds hooks to its settings, after you approve the exact change)"; Check: ClaudeFound
 Name: desktopicon; Description: "Create a desktop shortcut"; Flags: unchecked
 
 [Files]
@@ -69,6 +70,8 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\awake.exe"; Tasks: desktopico
 [Run]
 Filename: "{app}\awake.exe"; Parameters: "--enable-autostart"; Tasks: autostart; Flags: runhidden
 Filename: "{app}\awake.exe"; Parameters: "--uninstall-cleanup"; Tasks: not autostart; Flags: runhidden
+; Shows the approval window, so it cannot run in a silent setup.
+Filename: "{app}\awake.exe"; Parameters: "--setup-hooks"; Tasks: claudehooks; StatusMsg: "Waiting for your answer about Claude Code..."; Flags: skipifsilent
 Filename: "{app}\awake.exe"; Description: "Start Awake"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
@@ -76,6 +79,17 @@ Filename: "{app}\awake.exe"; Parameters: "--quit"; RunOnceId: "Quit"; Flags: run
 Filename: "{app}\awake.exe"; Parameters: "--uninstall-cleanup"; RunOnceId: "Autostart"; Flags: runhidden
 
 [Code]
+{ The same folder that Awake uses. Claude Code creates it on its first start. }
+function ClaudeFound(): Boolean;
+var
+  Dir: String;
+begin
+  Dir := GetEnv('CLAUDE_CONFIG_DIR');
+  if Dir = '' then
+    Dir := AddBackslash(GetEnv('USERPROFILE')) + '.claude';
+  Result := DirExists(Dir);
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Code: Integer;

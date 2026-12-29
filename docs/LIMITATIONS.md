@@ -20,5 +20,6 @@
 ## Installation
 
 - Files are not signed yet, so SmartScreen may warn.
+- A silent install never adds the Claude hooks, because nobody could approve the change. The setup program offers them only if the Claude Code settings folder exists.
 - A silent uninstall removes Awake's Claude hooks without asking, with a backup, because they would fail without the program. A normal uninstall asks.
 - The interface is in English.

@@ -20,9 +20,9 @@ The files are not code-signed, so Windows SmartScreen may warn about them. Compa
 
 ## Connect Claude Code
 
-Awake learns about sessions through Claude Code [hooks](https://code.claude.com/docs/en/hooks). It never adds them by itself:
+Awake learns about sessions through Claude Code [hooks](https://code.claude.com/docs/en/hooks). It never adds them without your approval:
 
-1. Open **Settings > Claude Code > Set up or repair**.
+1. Leave **Connect Claude Code** ticked in the setup program, or open **Settings > Claude Code > Set up or repair** at any time.
 2. Read the exact change. **Cancel** is the default button.
 3. Choose **Make this change**. The old `settings.json` is backed up beside the original first.
 

@@ -13,6 +13,7 @@ fn main() {
         Some("--quit") => win::app::quit_running(),
         Some("--enable-autostart") => exit_on_error(win::startup::set(true)),
         Some("--uninstall-cleanup") => exit_on_error(win::startup::set(false)),
+        Some("--setup-hooks") => win::review::setup_hooks(),
         Some("--has-hooks") => std::process::exit(!win::review::any_hooks() as i32),
         Some("--remove-hooks") => win::review::remove_all_silently(),
         Some("--simulate") => match args.get(1) {
