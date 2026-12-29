@@ -1,0 +1,1 @@
+Awake was installed by its setup program. This file makes it keep its settings in AppData.
